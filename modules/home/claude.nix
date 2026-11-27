@@ -30,6 +30,8 @@ let
           }
         ];
       };
+    # Bash ツールのシェルを、ログインシェルの zsh ではなく bash にする。/bin/bash は 3.2 と古いので Nix の bash を使う
+    env.CLAUDE_CODE_SHELL = lib.getExe pkgs.bashInteractive;
     autoCompactEnabled = false;
     autoMemoryEnabled = true;
     permissions.defaultMode = "auto";
