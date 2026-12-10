@@ -24,6 +24,12 @@ description: >-
 git diff --no-ext-diff --name-only
 ```
 
+未コミット差分がなければ、ベースブランチ (master や main) から `HEAD` までのコミットで変更した箇所を対象にする。
+
+```bash
+git diff --no-ext-diff "$(git merge-base origin/master HEAD)" HEAD
+```
+
 `diff.external` に difftastic が設定されているため、`--no-ext-diff` を忘れると出力が壊れる。
 
 ## 判定基準
