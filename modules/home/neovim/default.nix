@@ -4,6 +4,7 @@
     ./options.nix
     ./keymaps.nix
     ./autocmds.nix
+    ./first-change.nix
     ./diagnostics.nix
     ./lsp.nix
     ./extra-packages.nix

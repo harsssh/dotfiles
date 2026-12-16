@@ -31,10 +31,12 @@ in
           # snacks 既定の nvim-remote プリセットは --remote-tab で毎回 vim tabpage を
           # 開くが、tabline は mini.tabline (バッファベース) のため管理できない。
           # --remote でカレントウィンドウにバッファとして開き mini.tabline に載せる。
-          # editAtLine は差分の行を画面中央に表示するため zz を送る。
+          # edit は最初の変更行を、editAtLine は差分の行を画面中央に表示する。--remote の直後は lazygit の
+          # floating window にフォーカスが残っていて、キー入力を送るとそちらで実行される。
+          # そのため、ファイルを表示しているウィンドウを指定して移動する。
           config.os = {
-            edit = ''[ -z "$NVIM" ] && (nvim -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote {{filename}})'';
-            editAtLine = ''[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote {{filename}} && nvim --server "$NVIM" --remote-send ":{{line}}<CR>zz")'';
+            edit = ''set -- {{filename}}; [ -z "$NVIM" ] && (nvim +JumpToFirstChange -- "$@") || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote "$@" && nvim --server "$NVIM" --remote-expr "win_execute(bufwinid('$1'), 'JumpToFirstChange')")'';
+            editAtLine = ''[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || (nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote {{filename}} && nvim --server "$NVIM" --remote-expr "win_execute(bufwinid('"{{filename}}"'), 'normal! {{line}}Gzz')")'';
           };
         };
         picker = {
