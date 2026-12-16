@@ -25,6 +25,7 @@
 
 ## git, gh
 
+- ユーザーの GitHub のユーザー名は `harsssh`
 - ブランチの切り替えは git-switch、ファイルの復元は git-restore を使う。git-checkout, git-reset は使わない
 - 未コミットの変更を破棄する操作 (`git restore .`、`git restore --staged --worktree .`、`git clean` など) はユーザーの指示があるときだけ行う
 - ユーザーの指示なく PR を作成してはいけない
