@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, lib, inputs, ... }:
 {
   imports = [
     ./editorconfig.nix
@@ -31,7 +31,8 @@
     ])
     ssm-session-manager-plugin
     bazelisk
-    coreutils
+    # bazelisk が同名の sha256sum を含むため、coreutils を優先する
+    (lib.hiPrio coreutils)
     devenv
     difftastic
     fd
