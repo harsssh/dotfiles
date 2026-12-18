@@ -9,8 +9,11 @@ in
       gui.nerdFontsVersion = "3";
       gui.showCommandLog = false;
       gui.expandFocusedSidePanel = true;
-      git.pagers = [
-        { externalDiffCommand = "difft --color=always"; }
+      git.diffRenderers = [
+        {
+          type = "extDiff";
+          command = "difft --color=always";
+        }
       ];
       git.overrideGpg = true;
       # 既定の nvim プリセットは +{{line}} で行へ移動するだけなので、差分の行を画面中央に表示するため zz を実行する。
