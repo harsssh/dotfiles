@@ -37,7 +37,6 @@
     difftastic
     fd
     findutils
-    gh
     ghq
     gnused
     httpie

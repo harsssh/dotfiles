@@ -1,4 +1,4 @@
-{ lib, config, ... }:
+{ pkgs, lib, config, ... }:
 let
   hasSigningKey = config.programs.git.signing.key != null;
 in
@@ -18,6 +18,17 @@ in
       os.edit = "nvim +JumpToFirstChange -- {{filename}}";
       os.editAtLine = ''nvim +{{line}} "+normal! zz" -- {{filename}}'';
     };
+  };
+
+  programs.gh = {
+    enable = true;
+    # 認証は従来どおり osxkeychain に任せ、git の credential helper を変えない
+    gitCredentialHelper.enable = false;
+    settings = {
+      git_protocol = "https";
+      aliases.co = "pr checkout";
+    };
+    extensions = [ pkgs.gh-stack ];
   };
 
   programs.git = {
