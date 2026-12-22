@@ -52,12 +52,18 @@ let
       "aws-core@claude-plugins-official" = true;
       # 組み込みの /code-review スキルと役割が重なる
       "code-review@claude-plugins-official" = false;
+      "context7@claude-plugins-official" = false;
+      "github@claude-plugins-official" = false;
+      # claude.ai のアカウントから同期されるもの。上とは別のプラグインとして読み込まれる
+      "github@synced" = false;
       "frontend-design@claude-plugins-official" = false;
       "serena@claude-plugins-official" = false;
       "lua-lsp@claude-plugins-official" = false;
       # commit-push-pr, clean_gone がブランチ運用や PR 作成のルールと合わず、commit は無くても困らない
       "commit-commands@claude-plugins-official" = false;
     };
+    # aws-core はスキルだけを使う。プラグインを無効にせず、同梱の MCP サーバーだけを止める
+    deniedMcpServers = [ { serverName = "plugin:aws-core:aws-mcp"; } ];
     permissions.deny = [
       # 取り消せない、または影響の大きい GitHub の操作をさせない
       "mcp__github__delete_repository"
