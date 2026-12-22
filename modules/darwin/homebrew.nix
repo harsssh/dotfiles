@@ -7,6 +7,7 @@
       cleanup = "zap";
       extraFlags = [ "--quiet" ];
     };
+    taps = [ "stablyai/orca" ];
     brews = [
       "newrelic-cli"
       "render"
@@ -21,6 +22,7 @@
       "obsidian"
       "raycast"
       "slack"
+      "stablyai/orca/orca"
       "tailscale-app"
       "zen"
     ];
