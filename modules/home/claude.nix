@@ -9,27 +9,6 @@ let
       type = "command";
       command = "~/.claude/statusline.sh";
     };
-    # ユーザーが戻る必要があるとき (完了、エラーでの停止、確認待ち) に通知する。通知の内容は notify.sh がイベントごとに決める
-    hooks =
-      let
-        notify = [
-          {
-            type = "command";
-            command = "~/.claude/hooks/notify.sh";
-          }
-        ];
-      in
-      {
-        Stop = [ { hooks = notify; } ];
-        StopFailure = [ { hooks = notify; } ];
-        # idle_prompt は Stop の通知と重なるので含めない
-        Notification = [
-          {
-            matcher = "permission_prompt|elicitation_dialog|elicitation_url_dialog";
-            hooks = notify;
-          }
-        ];
-      };
     # Bash ツールのシェルを、ログインシェルの zsh ではなく bash にする。/bin/bash は 3.2 と古いので Nix の bash を使う
     env.CLAUDE_CODE_SHELL = lib.getExe pkgs.bashInteractive;
     autoCompactEnabled = true;
@@ -107,10 +86,6 @@ in
       source = ../../config/claude/statusline.sh;
       executable = true;
     };
-    ".claude/hooks/notify.sh" = {
-      source = ../../config/claude/hooks/notify.sh;
-      executable = true;
-    };
   } // builtins.listToAttrs (
     map (name: {
       name = ".claude/skills/${name}";
@@ -135,9 +110,12 @@ in
     settings="${config.home.homeDirectory}/.claude/settings.json"
     if [ -e "$settings" ]; then src="$settings"; else src=/dev/null; fi
     tmp=$(mktemp "$settings.XXXXXX")
+    # マージでは以前に書き込んだ値が消えないので、撤去した notify.sh の hook を取り除く。Orca などが登録した hook は残す
     # 壊れた JSON を上書きすると CLI が書いた設定を失うので、マージできなければ何もしない
     if ${lib.getExe pkgs.jq} -n --slurpfile managed ${managedSettingsFile} \
-        '(first(inputs) // {}) * $managed[0]' "$src" > "$tmp"; then
+        '(first(inputs) // {})
+          | (.hooks[]? |= map(select(any(.hooks[]?; .command == "~/.claude/hooks/notify.sh") | not)))
+          | . * $managed[0]' "$src" > "$tmp"; then
       if ! cmp -s "$tmp" "$settings"; then
         run mv "$tmp" "$settings"
       fi

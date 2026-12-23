@@ -32,7 +32,7 @@
     - git, lazygit, zsh, starship, fzf, direnv, eza, zoxide, ssh, ghostty, editorconfig, 1Password の SSH agent, neovim
 - `config/` のファイルを Nix store にコピーする: `config/` のファイルを編集する。`make sync` するまで反映されない
     - `.tmux.conf` (`programs.tmux.extraConfig` に読み込む), `.myclirc`, `.ideavimrc`
-    - Claude Code の `statusline.sh`, `hooks/notify.sh`
+    - Claude Code の `statusline.sh`
 - `config/` へのシンボリックリンクを張る: `config/` のファイルを編集する。`make sync` しなくてもすぐ反映される
     - Claude Code の `CLAUDE.md` とスキル。Codex の `AGENTS.md` とスキルも同じファイルを指す
 - CLI が書き込むファイルに activation でマージする: モジュール内の Nix の値を編集する
@@ -51,8 +51,8 @@
 
 `modules/home/claude.nix` で管理している。
 
-- `settings.json` の値 (プラグインの有効化、permissions、hooks など) は `managedSettings` に書く。`~/.claude/settings.json` は CLI が書き込む実ファイルで、activation で `managedSettings` がマージされる
-- `CLAUDE.md`、スキル、hook のスクリプトは `config/claude/` 以下を編集する
+- `settings.json` の値 (プラグインの有効化、permissions など) は `managedSettings` に書く。`~/.claude/settings.json` は CLI が書き込む実ファイルで、activation で `managedSettings` がマージされる
+- `CLAUDE.md`、スキル、`statusline.sh` は `config/claude/` 以下を編集する
 - プラグイン名は推測で書かず、`~/.claude/plugins/marketplaces/<marketplace>/.claude-plugin/marketplace.json` に存在することを確かめる
 - claude.ai のコネクタや、claude.ai のアカウントで配布されるスキル (`anthropic-skills:*`) は claude.ai 側の設定で、Nix では管理しない
 
