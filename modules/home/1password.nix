@@ -1,7 +1,7 @@
 { lib, pkgs, config, ... }:
 let
   cfg = config.dotfiles.onePassword;
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 
   sshSignProgram =
     if isDarwin

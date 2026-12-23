@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   imports = [
     ./options.nix
@@ -13,6 +13,9 @@
 
   programs.nixvim = {
     enable = true;
+    # nixvim の nixpkgs は flake.nix の follows でこの flake のものに揃えている。
+    # 明示しないと、nixvim が固定する版との不一致を警告される
+    nixpkgs.source = inputs.nixpkgs;
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
