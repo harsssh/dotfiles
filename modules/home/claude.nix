@@ -75,6 +75,20 @@ let
     ];
   };
   managedSettingsFile = (pkgs.formats.json { }).generate "claude-managed-settings.json" managedSettings;
+
+  # direnv は対話シェルのプロンプト表示時に動くので、Bash ツールのシェルには devenv などの環境が読み込まれない。
+  # CLAUDE_ENV_FILE に書いた内容は、Bash ツールがコマンドの前に実行する
+  direnvExportHook = {
+    type = "command";
+    command = "${lib.getExe pkgs.direnv} export bash >> \"$CLAUDE_ENV_FILE\"";
+    # devenv の初回の評価とビルドは時間がかかる
+    timeout = 300;
+  };
+  # 以前の store path で追加した hook も見つけられるように、store path を除いた部分で照合する
+  direnvExportCommandSuffix = lib.removePrefix "${lib.getBin pkgs.direnv}" direnvExportHook.command;
+  # managedSettings に書くと配列が置き換わり、Orca などが登録した hook が消えるので、既存の配列に追加する
+  appendedHooks = lib.genAttrs [ "SessionStart" "CwdChanged" ] (_: [ { hooks = [ direnvExportHook ]; } ]);
+  appendedHooksFile = (pkgs.formats.json { }).generate "claude-appended-hooks.json" appendedHooks;
 in
 {
   # skills/ をディレクトリごとリンクすると ~/.claude/skills 自体がシンボリックリンクになり、
@@ -112,10 +126,16 @@ in
     tmp=$(mktemp "$settings.XXXXXX")
     # マージでは以前に書き込んだ値が消えないので、撤去した notify.sh の hook を取り除く。Orca などが登録した hook は残す
     # 壊れた JSON を上書きすると CLI が書いた設定を失うので、マージできなければ何もしない
+    # direnv の hook は、何度適用しても重複しないように、追加済みのものを取り除いてから追加する
     if ${lib.getExe pkgs.jq} -n --slurpfile managed ${managedSettingsFile} \
+        --slurpfile appendedHooks ${appendedHooksFile} \
+        --arg direnvSuffix ${lib.escapeShellArg direnvExportCommandSuffix} \
         '(first(inputs) // {})
           | (.hooks[]? |= map(select(any(.hooks[]?; .command == "~/.claude/hooks/notify.sh") | not)))
-          | . * $managed[0]' "$src" > "$tmp"; then
+          | del(.hooks[]?[]?.hooks[]? | select(.command // "" | endswith($direnvSuffix)))
+          | (.hooks[]? |= map(select(.hooks != [])))
+          | . * $managed[0]
+          | reduce ($appendedHooks[0] | to_entries[]) as $e (.; .hooks[$e.key] += $e.value)' "$src" > "$tmp"; then
       if ! cmp -s "$tmp" "$settings"; then
         run mv "$tmp" "$settings"
       fi
