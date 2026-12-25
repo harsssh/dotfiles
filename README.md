@@ -56,7 +56,6 @@ nix run 'home-manager/master' -- switch --flake .
 更新が頻繁な CLI は、Nix で管理せず各ツールの方法で入れる。nixpkgs のバージョンは公式のリリースより遅れるため、Nix で入れると最新版を使えない。
 
 - Claude Code: 公式インストーラで入れ、自動更新に任せる
-- Codex: `bun install -g @openai/codex` で入れる
 
 ## `config/` ディレクトリ
 

@@ -15,20 +15,15 @@ let
     autoMemoryEnabled = true;
     permissions.defaultMode = "auto";
     skipAutoPermissionPrompt = true;
-    extraKnownMarketplaces.openai-codex.source = {
-      source = "github";
-      repo = "openai/codex-plugin-cc";
-    };
     # オブジェクトは深くマージされ、書かなかったプラグインは CLI 側の値が残るので、使わないものは false を書く
     enabledPlugins = {
-      # 変更のレビューを Codex に依頼する。codex CLI は Nix の外で入れている
-      "codex@openai-codex" = true;
       "skill-creator@claude-plugins-official" = true;
       "slack@claude-plugins-official" = true;
       "typescript-lsp@claude-plugins-official" = true;
       "ruby-lsp@claude-plugins-official" = true;
       "gopls-lsp@claude-plugins-official" = true;
       "aws-core@claude-plugins-official" = true;
+      "codex@openai-codex" = false;
       # 組み込みの /code-review スキルと役割が重なる
       "code-review@claude-plugins-official" = false;
       "context7@claude-plugins-official" = false;
@@ -124,7 +119,7 @@ in
     settings="${config.home.homeDirectory}/.claude/settings.json"
     if [ -e "$settings" ]; then src="$settings"; else src=/dev/null; fi
     tmp=$(mktemp "$settings.XXXXXX")
-    # マージでは以前に書き込んだ値が消えないので、撤去した notify.sh の hook を取り除く。Orca などが登録した hook は残す
+    # マージでは以前に書き込んだ値が消えないので、撤去した notify.sh の hook と Codex の marketplace を取り除く。Orca などが登録した hook は残す
     # 壊れた JSON を上書きすると CLI が書いた設定を失うので、マージできなければ何もしない
     # direnv の hook は、何度適用しても重複しないように、追加済みのものを取り除いてから追加する
     if ${lib.getExe pkgs.jq} -n --slurpfile managed ${managedSettingsFile} \
@@ -132,6 +127,7 @@ in
         --arg direnvSuffix ${lib.escapeShellArg direnvExportCommandSuffix} \
         '(first(inputs) // {})
           | (.hooks[]? |= map(select(any(.hooks[]?; .command == "~/.claude/hooks/notify.sh") | not)))
+          | del(.extraKnownMarketplaces["openai-codex"]?)
           | del(.hooks[]?[]?.hooks[]? | select(.command // "" | endswith($direnvSuffix)))
           | (.hooks[]? |= map(select(.hooks != [])))
           | . * $managed[0]

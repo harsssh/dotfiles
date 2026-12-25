@@ -34,7 +34,7 @@
     - `.tmux.conf` (`programs.tmux.extraConfig` に読み込む), `.myclirc`, `.ideavimrc`
     - Claude Code の `statusline.sh`
 - `config/` へのシンボリックリンクを張る: `config/` のファイルを編集する。`make sync` しなくてもすぐ反映される
-    - Claude Code の `CLAUDE.md` とスキル。Codex の `AGENTS.md` とスキルも同じファイルを指す
+    - Claude Code の `CLAUDE.md` とスキル
 - CLI が書き込むファイルに activation でマージする: モジュール内の Nix の値を編集する
     - `~/.claude/settings.json`
 
