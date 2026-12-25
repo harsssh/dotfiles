@@ -1,0 +1,5 @@
+interface:
+  display_name: "Read Only"
+  short_description: "何も変更せず、調査結果や意見だけを返す"
+policy:
+  allow_implicit_invocation: false
