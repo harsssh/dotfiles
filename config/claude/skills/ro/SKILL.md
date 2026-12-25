@@ -1,13 +1,13 @@
 ---
-name: readonly
-description: 何も変更せず、調査結果や意見だけを返す。/readonly に続けて依頼を書く。その依頼の間だけ有効。
+name: ro
+description: 何も変更せず、調査結果や意見だけを返す。/ro に続けて依頼を書く。その依頼の間だけ有効。
 argument-hint: "[調べてほしいこと、意見がほしいこと]"
 disable-model-invocation: true
 # 編集用のツールは、この依頼のターンの間だけ使えなくなる。Bash での変更は防げないので、本文でも禁止する
 disallowed-tools: Edit, Write, NotebookEdit
 ---
 
-# readonly
+# ro
 
 この依頼は読み取り専用で進める。成果物は変更ではなく、調査結果や意見の回答とする。
 
